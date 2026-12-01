@@ -151,6 +151,14 @@ class FeatureExtractor:
         )
         features.average_density = note_data.total_notes / features.chart_length_beats
 
+        # Tempo the steps are read at. With notes per second it tells the
+        # model how packed the notes are per beat: slow charts with dense
+        # subdivisions (16ths at 83 BPM) read harder than the same rhythm
+        # charted at double tempo, and their labels say so.
+        tempo = timing.bpm([beat for beat, _ in steps])
+        if np.any(tempo > 0):
+            features.step_bpm = float(np.median(tempo[tempo > 0]))
+
         # Peak density: step rows per second in the busiest 8-beat (2-measure)
         # window. Each window is timed at the tempo in effect there, so a dense
         # burst in a fast section of a chart with BPM changes counts at full

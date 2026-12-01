@@ -44,14 +44,23 @@ class TimingMap:
     def valid(self) -> bool:
         return bool(np.any(self._seg_spb > 0))
 
-    def seconds(self, beats) -> np.ndarray:
-        """Elapsed seconds at each beat (array-like in, array out)."""
-        beats = np.asarray(beats, dtype=float)
-        idx = np.clip(
+    def bpm(self, beats) -> np.ndarray:
+        """Tempo in effect at each beat (0 in warp-like segments)."""
+        idx = self._segment(np.asarray(beats, dtype=float))
+        spb = self._seg_spb[idx]
+        return np.where(spb > 0, 60.0 / np.where(spb > 0, spb, 1), 0.0)
+
+    def _segment(self, beats: np.ndarray) -> np.ndarray:
+        return np.clip(
             np.searchsorted(self._seg_beats, beats, side="right") - 1,
             0,
             len(self._seg_beats) - 1,
         )
+
+    def seconds(self, beats) -> np.ndarray:
+        """Elapsed seconds at each beat (array-like in, array out)."""
+        beats = np.asarray(beats, dtype=float)
+        idx = self._segment(beats)
         t = self._seg_secs[idx] + (beats - self._seg_beats[idx]) * self._seg_spb[idx]
         t += self._stop_cum[np.searchsorted(self._stop_beats, beats, side="left")]
         t += self._delay_cum[np.searchsorted(self._delay_beats, beats, side="right")]

@@ -182,6 +182,10 @@ class TestWeightShiftFeatures:
         )  # fmt: skip
         assert f.hand_ratio == 0
 
+    def test_step_bpm(self):
+        f = self._features(ChartType.SINGLE, [0, 1, 2, 3] * 4, 4, bpm=83)
+        assert f.step_bpm == pytest.approx(83)
+
     def test_offgrid_ratio(self):
         straight = self._features(ChartType.SINGLE, [0, 1, 2, 3] * 4, 4)
         assert straight.offgrid_ratio == 0

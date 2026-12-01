@@ -143,6 +143,8 @@ class FeatureSet:
 
     # Density metrics
     notes_per_second: float = 0.0
+    # step_bpm: median tempo over step rows (see _extract_density_features).
+    step_bpm: float = 0.0
     # peak_density: notes/second in the busiest 8-beat (2-measure) window.
     #   Tempo-aware (converted from notes/beat via the chart's average BPS) so a
     #   dense burst at high BPM rates harder than the same notes/beat at low BPM.
