@@ -160,6 +160,34 @@ class TestWeightShiftFeatures:
         assert f.hold_step_ratio == 0
         assert f.hold_step_reach == 0
 
+    def test_hands_from_overlapping_holds(self):
+        # Holds on cols 1 and 4 overlap over beats 1-3; the steps on beats 2
+        # and 3 need a third panel down, so they are hands. Beat 1 is the
+        # second hold's head, and beat 4 the first hold's tail: not hands.
+        cols = [1, 4, 2, 3, 6, 7, 6, 7]
+        f = self._features(
+            ChartType.DOUBLE,
+            cols,
+            8,
+            spacing=1.0,
+            hold_spans=[(1, 0.0, 4.0), (4, 1.0, 5.0)],
+        )
+        assert f.hand_ratio == pytest.approx(2 / 8)
+        assert f.hands_per_second == pytest.approx(2 / f.chart_length_seconds)
+
+    def test_one_hold_makes_no_hands(self):
+        f = self._features(
+            ChartType.DOUBLE, [0, 7, 7, 7], 8, spacing=1.0,
+            hold_spans=[(0, 0.0, 4.0)],
+        )  # fmt: skip
+        assert f.hand_ratio == 0
+
+    def test_offgrid_ratio(self):
+        straight = self._features(ChartType.SINGLE, [0, 1, 2, 3] * 4, 4)
+        assert straight.offgrid_ratio == 0
+        f = self._features(ChartType.SINGLE, [0, 1, 2, 3] * 4, 4, spacing=2 / 3)
+        assert f.offgrid_ratio == pytest.approx(10 / 16)
+
     def test_crossover_features(self):
         sweep = self._features(ChartType.DOUBLE, [0, 1, 3, 2] * 16, 8, bpm=132)
         plain = self._features(ChartType.DOUBLE, [0, 2, 1, 3] * 16, 8, bpm=132)

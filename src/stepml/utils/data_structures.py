@@ -218,8 +218,19 @@ class FeatureSet:
     #   farthest panel stepped on, over those rows.
     hold_step_reach: float = 0.0
 
+    # Hands, as ITG counts them: rows needing three or more panels at once,
+    #   counting holds still held through the row. On double, overlapping
+    #   holds pin both feet, so the steps between them need hands.
+    # hand_ratio: fraction of step rows that are hands.
+    hand_ratio: float = 0.0
+    # hands_per_second: hand rows per second of chart.
+    hands_per_second: float = 0.0
+
     # Rhythm variability
     note_interval_std: float = 0.0
+    # offgrid_ratio: fraction of step rows off the 16th-note grid, e.g.
+    #   swing triplets (12ths/24ths, or their 64th-note approximations).
+    offgrid_ratio: float = 0.0
 
     # Gallop / stream rhythm features
     # same_col_repeat_ratio: fraction of notes that re-tap the same column as

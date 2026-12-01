@@ -77,6 +77,9 @@ class FeatureExtractor:
         # Extract stepping-while-holding features
         self._extract_hold_step_features(note_data, features, steps)
 
+        # Extract hand features
+        self._extract_hand_features(note_data, features, steps)
+
         # Extract rhythm variability features
         self._extract_rhythm_features(note_data, features, steps, step_times)
 
@@ -295,6 +298,28 @@ class FeatureExtractor:
         if held.any():
             features.hold_step_reach = float(reach[held].mean())
 
+    def _extract_hand_features(
+        self,
+        note_data: NoteData,
+        features: FeatureSet,
+        steps: List[Tuple[float, str]],
+    ):
+        """Rows needing three or more panels, counting holds held through."""
+        if not steps:
+            return
+        beats = np.array([beat for beat, _ in steps])
+        panels = np.array([sum(c in "124" for c in pattern) for _, pattern in steps])
+        # As in _extract_hold_step_features, a hold's head and tail rows do
+        # not count it as held.
+        for _, head, tail in note_data.hold_spans:
+            i0 = np.searchsorted(beats, head, side="right")
+            i1 = np.searchsorted(beats, tail, side="left")
+            panels[i0:i1] += 1
+        hands = int((panels >= 3).sum())
+        features.hand_ratio = hands / len(steps)
+        if features.chart_length_seconds > 0:
+            features.hands_per_second = hands / features.chart_length_seconds
+
     @staticmethod
     def _windowed_rate(cumulative: np.ndarray, times: np.ndarray, window: float):
         """Peak increase of a cumulative quantity per second over a window."""
@@ -355,6 +380,13 @@ class FeatureExtractor:
         intervals = np.diff(beats)
         gaps = np.diff(step_times)
         features.note_interval_std = float(intervals.std())
+        # Note: swing is often approximated on a 64th grid (5/16 or 13/16 of
+        # a beat for 1/3 or 5/6), so test for "off the 16th grid" rather
+        # than for 12ths or 24ths.
+        sixteenths = beats * 4
+        features.offgrid_ratio = float(
+            (np.abs(sixteenths - np.round(sixteenths)) > 1e-3).mean()
+        )
 
         # ------------------------------------------------------------------ #
         # same_col_repeat_ratio                                                #
