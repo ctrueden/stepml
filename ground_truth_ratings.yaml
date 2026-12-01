@@ -42,6 +42,36 @@ pack_weights:
       Modern Konami ratings are highly polished; treat them as close to
       canonical.
 
+  - pack: "ITG"
+    weight: 2.0
+    note: >
+      ITG-family ratings: less polished than modern Konami mixes, but more
+      consistent than most community packs.
+
+  - pack: "ITG 2"
+    weight: 2.0
+    note: >
+      ITG-family ratings: less polished than modern Konami mixes, but more
+      consistent than most community packs.
+
+  - pack: "ITG 3"
+    weight: 2.0
+    note: >
+      ITG-family ratings: less polished than modern Konami mixes, but more
+      consistent than most community packs.
+
+  - pack: "ITG Rebirth"
+    weight: 2.0
+    note: >
+      ITG-family ratings: less polished than modern Konami mixes, but more
+      consistent than most community packs.
+
+  - pack: "ITG Rebirth 2 (Beta)"
+    weight: 2.0
+    note: >
+      ITG-family ratings: less polished than modern Konami mixes, but more
+      consistent than most community packs.
+
 overrides:
 
   # --- Double specific corrections ---
