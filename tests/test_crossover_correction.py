@@ -88,3 +88,12 @@ class TestCrossoverCorrection:
         loo = cc.leave_one_out(df, _anchors(felt, width=0.0), ratings)
         assert loo[2] == pytest.approx(12.0, abs=1e-3)
         assert loo[0] < 12.0  # the others see the third anchor's pull
+
+    def test_crossover_fit_false_is_ignored(self):
+        ratios = np.array([0.0, 0.05, 0.1])
+        df = _dataset(ratios)
+        ratings = pd.Series(12.0, index=df.index)
+        anchors = _anchors([12.0, 12.0, 14.0], width=0.0)
+        assert cc.fit(df, anchors, ratings).beta > 0
+        anchors[2]["crossover_fit"] = False
+        assert cc.fit(df, anchors, ratings).beta == pytest.approx(0.0, abs=1e-3)

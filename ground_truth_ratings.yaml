@@ -115,6 +115,15 @@ overrides:
     rating: 13.0
     note: Plays like 13+, above its official 12.
 
+  - song: "ITG Rebirth/Necropolis"
+    chart_type: "dance-double"
+    difficulty: "Challenge"
+    rating: 14.0
+    note: >
+      Plays like 14+ (its ITG 9). Sparse at 83 BPM, but overlapping holds
+      force dozens of hand plants, which density-driven labels elsewhere in
+      the corpus do not reward.
+
   - song: "DDR 2014/Idola"
     chart_type: "dance-double"
     difficulty: "Medium"

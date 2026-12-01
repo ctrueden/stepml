@@ -98,11 +98,16 @@ def reference_ratio(df: pd.DataFrame) -> float:
 def anchor_points(
     df: pd.DataFrame, anchors: List[Dict], ratings: pd.Series
 ) -> List[AnchorPoint]:
-    """Double anchors with a felt range that are present in the dataset."""
+    """
+    Double anchors with a felt range that are present in the dataset,
+    except those marked crossover_fit: false (their miss has another cause).
+    """
     points = []
     for a in anchors:
         lo, hi = a.get("min"), a.get("max")
         if a["chart_type"] != CHART_TYPE or (lo is None and hi is None):
+            continue
+        if not a.get("crossover_fit", True):
             continue
         row = find_chart(df, a["song"], a["chart_type"], a["difficulty"])
         if row is None:

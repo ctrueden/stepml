@@ -12,6 +12,9 @@
 #   min, max     – felt rating range on the modern_ddr scale (either optional)
 #   harder_than  – optional list of "Pack/Folder:Difficulty" (same chart_type)
 #                  that this chart must out-rate
+#   crossover_fit – optional; false keeps a double anchor out of the
+#                  crossover correction's fit (see models/crossover_correction.py)
+#                  when its miss has a cause other than crossovers
 #   note         – optional free text
 
 anchors:
@@ -222,3 +225,23 @@ anchors:
     note: >
       Only 132 BPM, but 8th-note streams full of fast crossovers, quick
       triplet-swung gallops, and tricky holds.
+
+  - song: "ITG Rebirth/Necropolis"
+    chart_type: dance-double
+    difficulty: Challenge
+    min: 14.0
+    crossover_fit: false
+    note: >
+      Only 83 BPM and sparse, but overlapping holds pin both feet, forcing
+      ~36 hand plants (ITG radar: 50 hands), plus slow 16th bursts.
+      Scrubbing the hands kills you.
+
+  - song: "ITG Rebirth 2 (Beta)/Marrakech"
+    chart_type: dance-double
+    difficulty: Challenge
+    min: 13.0
+    crossover_fit: false
+    note: >
+      Full of swing triplets (offbeats a third or sixth of a beat late,
+      charted on a 64th grid) instead of straight 8th/16th runs; one hand
+      plant mid-song.
