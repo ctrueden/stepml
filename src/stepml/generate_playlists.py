@@ -18,7 +18,14 @@ from typing import List, Optional, Set, Tuple
 
 import pandas as pd
 
-from .config import get_courses_dir
+from .config import get_courses_dir, get_songs_dir
+
+
+def is_playable(song_dir: Path) -> bool:
+    """Check whether a song folder exists and contains music."""
+    return song_dir.is_dir() and any(
+        f.suffix.lower() in (".mp3", ".oga", ".ogg", ".wav") for f in song_dir.iterdir()
+    )
 
 
 class PlaylistGenerator:
@@ -39,6 +46,14 @@ class PlaylistGenerator:
         print(f"Loading ratings from {ratings_file}...")
         self.df = pd.read_parquet(ratings_file)
         print(f"  Loaded {len(self.df)} charts")
+
+        # Note: Songs may have been moved or removed since the ratings were
+        # calculated, and StepMania ignores songs without music.
+        songs = self.df["file_path"].map(self._normalize_path)
+        playable = {s: is_playable(get_songs_dir() / s) for s in songs.unique()}
+        for song in sorted(s for s, ok in playable.items() if not ok):
+            print(f"  Skipping missing or silent song: {song}")
+        self.df = self.df[songs.map(playable)]
 
         # Build index for fast song lookup
         self._build_song_index()
