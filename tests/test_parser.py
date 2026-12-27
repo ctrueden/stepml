@@ -236,3 +236,25 @@ class TestParserHolds:
         assert note_data.hold_spans == [(0, 0.0, 2.0), (3, 1.0, 3.0)]
         assert note_data.hold_notes == 1
         assert note_data.roll_notes == 1
+
+
+@pytest.mark.parser
+def test_hard_described_as_challenge(tmp_path):
+    """Like StepMania, treat old-style SMANIAC and Challenge charts as such."""
+    sm = tmp_path / "Pack" / "Song" / "song.sm"
+    sm.parent.mkdir(parents=True)
+    charts = [("", "Hard", 8), ("SMANIAC", "Hard", 10), ("Challenge", "Medium", 6)]
+    sm.write_text(
+        "#TITLE:Song;\n#BPMS:0.000=120.000;\n"
+        + "".join(
+            f"#NOTES:\n dance-single:\n {desc}:\n {diff}:\n {meter}:\n 0,0,0,0,0:\n"
+            "1000\n0100\n0010\n0001\n;\n"
+            for desc, diff, meter in charts
+        )
+    )
+    result = {c.difficulty: c.rating for c in parse_sm_file(str(sm)).charts}
+    assert result == {
+        DifficultyType.HARD: 8,
+        DifficultyType.CHALLENGE: 10,
+        DifficultyType.MEDIUM: 6,
+    }

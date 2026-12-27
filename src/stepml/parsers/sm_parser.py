@@ -31,6 +31,7 @@ class SMParser:
         "medium": DifficultyType.MEDIUM,
         "hard": DifficultyType.HARD,
         "challenge": DifficultyType.CHALLENGE,
+        "smaniac": DifficultyType.CHALLENGE,
         "edit": DifficultyType.EDIT,
     }
 
@@ -211,7 +212,7 @@ class SMParser:
 
         for match in matches:
             chart_type_str = match.group(1).strip().lower()
-            # author = match.group(2).strip()  # Not used currently
+            description = match.group(2).strip().lower()
             difficulty_str = match.group(3).strip().lower()
             rating_str = match.group(4).strip()
             # radar = match.group(5).strip()  # Not used currently
@@ -220,6 +221,15 @@ class SMParser:
             # Map to our enums
             chart_type = self.CHART_TYPE_MAP.get(chart_type_str)
             difficulty = self.DIFFICULTY_MAP.get(difficulty_str)
+
+            # Note: Before StepMania had a Challenge difficulty, such charts were
+            # marked as Hard with a special description. StepMania still promotes
+            # them, so we must too, or courses would refer to nonexistent charts.
+            if difficulty == DifficultyType.HARD and description in (
+                "smaniac",
+                "challenge",
+            ):
+                difficulty = DifficultyType.CHALLENGE
 
             if chart_type is None or difficulty is None:
                 # Skip unknown chart types/difficulties
